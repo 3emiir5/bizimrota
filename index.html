@@ -65,6 +65,33 @@
         updateBannerVisibility();
       }
 
+
+      // Hata ekranı: küçük aksaklıklar oyunu durdurmaz, büyük hatada yeniden açma düğmesi çıkar.
+      var notes = [];
+      function showTrouble(text, fatal) {
+        text = String(text).slice(0, 400);
+        if (notes.indexOf(text) >= 0) return;
+        notes.push(text);
+        console.log("[BIZIM ROTA] " + text);
+        var old = document.getElementById("trouble");
+        if (old) { if (!fatal && old.dataset.fatal) return; old.remove(); }
+        var box = document.createElement("div");
+        box.id = "trouble";
+        if (fatal) box.dataset.fatal = "1";
+        box.className = fatal ? "trouble full" : "trouble";
+        var head = document.createElement("b");
+        head.textContent = fatal ? "Oyun durdu, yeniden aç" : "Küçük bir aksaklık oldu, oyun devam ediyor";
+        var detail = document.createElement("small");
+        detail.textContent = text;
+        var button = document.createElement("button");
+        button.textContent = fatal ? "Yeniden aç" : "Kapat";
+        button.onclick = function () { if (fatal) location.reload(); else box.remove(); };
+        box.append(head, detail, button);
+        document.body.appendChild(box);
+      }
+      function isFatal(text) { return /RuntimeError|memory|abort\(|Aborted|unreachable|table index|null function|indirect call|WebGL|array length|array buffer/i.test(text); }
+      canvas.addEventListener("webglcontextlost", function () { showTrouble("WebGL ekranı kapandı (telefon belleği boşalttı)", true); });
+
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/BizimRota-Web.loader.js";
       var config = {
@@ -84,12 +111,8 @@
         productVersion: "4.0.5",
         showBanner: unityShowBanner,
         autoSyncPersistentDataPath: true,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        errorHandler: function (err, url, line) { showTrouble(err + (line ? " (" + line + ")" : ""), isFatal(String(err))); return true; },
       };
 
       // By default Unity keeps WebGL canvas render target size matched with
@@ -120,8 +143,9 @@
             loadingContainer.style.display = "none";
           }
         }).then((unityInstance) => {
+          window.oyun = unityInstance;
         }).catch((message) => {
-          alert(message);
+          showTrouble(message, true);
         });
       };
       document.body.appendChild(script);
