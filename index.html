@@ -6,10 +6,12 @@
     <title>BİZİM ROTA</title>
     <link rel="icon" href="TemplateData/rota.png">
     <link rel="apple-touch-icon" href="TemplateData/rota.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="BİZİM ROTA">
-    <meta name="theme-color" content="#070b1a">
+    <meta name="theme-color" content="#2c1c64">
     <link rel="stylesheet" href="TemplateData/style.css">
     <link rel="manifest" href="manifest.webmanifest">
   </head>
@@ -92,14 +94,14 @@
       function isFatal(text) { return /RuntimeError|memory|abort\(|Aborted|unreachable|table index|null function|indirect call|WebGL|array length|array buffer/i.test(text); }
       canvas.addEventListener("webglcontextlost", function () { showTrouble("WebGL ekranı kapandı (telefon belleği boşalttı)", true); });
 
-      window.rotaSurum = 29971176;
+      window.rotaSurum = 29971251;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29971176";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29971251";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29971176",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29971176",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29971176",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29971251",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29971251",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29971251",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -123,13 +125,16 @@
       // the canvas DOM size and WebGL render target sizes yourself.
       // config.matchWebGLToCanvasSize = false;
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, viewport-fit=cover, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
+      // Ana ekrandan açılan iPhone uygulamasında sayfa, ekrandan kısa ölçülebilir; o zaman ekranın gerçek boyu kullanılır.
+      function fitScreen() {
+        var alone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches;
+        var tall = window.innerHeight;
+        if (alone && /iPhone|iPod/.test(navigator.userAgent)) tall = Math.max(tall, window.innerWidth <= window.innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height));
+        container.style.height = alone ? tall + "px" : "";
+        window.scrollTo(0, 0);
       }
+      ["resize", "orientationchange", "pageshow"].forEach(function (name) { window.addEventListener(name, function () { fitScreen(); setTimeout(fitScreen, 350); }); });
+      fitScreen(); setTimeout(fitScreen, 400); setTimeout(fitScreen, 1500);
 
 
 
