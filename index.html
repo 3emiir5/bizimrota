@@ -106,14 +106,14 @@
         if (loadingContainer.style.display === "none") clearInterval(openTick);
       }, 40);
       loadingContainer.style.display = "block";
-      window.rotaSurum = 29971415;
+      window.rotaSurum = 29971476;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29971415";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29971476";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29971415",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29971415",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29971415",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29971476",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29971476",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29971476",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -167,6 +167,8 @@
             function sit() {
               var low = view ? view.offsetTop + view.height : window.innerHeight;
               bar.style.top = Math.max(8, low - bar.offsetHeight) + "px";
+              // Oyun, klavyenin ve kutunun kapladığı yeri buradan öğrenir; sohbet onun üstüne sığar.
+              window.rotaKlavye = Math.max(0, container.getBoundingClientRect().bottom - bar.offsetTop);
               window.scrollTo(0, 0);
             }
             // Önce ekranın ortasında durur ki telefon sayfayı yukarı itmesin; klavye gelince üstüne oturur.
@@ -176,6 +178,7 @@
             var gone = new MutationObserver(function () {
               if (document.body.contains(bar)) return;
               gone.disconnect();
+              window.rotaKlavye = 0;
               timers.forEach(clearTimeout);
               if (view) { view.removeEventListener("resize", sit); view.removeEventListener("scroll", sit); }
               writing = false;
