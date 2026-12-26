@@ -92,13 +92,14 @@
       function isFatal(text) { return /RuntimeError|memory|abort\(|Aborted|unreachable|table index|null function|indirect call|WebGL|array length|array buffer/i.test(text); }
       canvas.addEventListener("webglcontextlost", function () { showTrouble("WebGL ekranı kapandı (telefon belleği boşalttı)", true); });
 
+      window.rotaSurum = 29971176;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29971176";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29971176",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29971176",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29971176",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
