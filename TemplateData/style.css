@@ -12,6 +12,33 @@ body { padding: 0; margin: 0 }
 html, body { background: #070b1a; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 #unity-canvas { background: #070b1a; }
 #unity-logo { width: 154px; height: 154px; background: url('rota.png') no-repeat center; background-size: contain; }
+@font-face { font-family: Rota; src: url(rota-yazi.woff2) format("woff2"); }
+#unity-loading-container { display: block; backdrop-filter: none; overflow: hidden; background: linear-gradient(#3a2278, #1a1546 48%, #0d0c26); font-family: Rota, "Arial Narrow", sans-serif; color: #fff; text-align: center; transition: opacity .55s; }
+#unity-loading-container.gone { opacity: 0; pointer-events: none; }
+.open-rays { position: absolute; left: 50%; top: 52%; width: 220vmax; height: 220vmax; margin: -110vmax; background: repeating-conic-gradient(rgba(255,201,38,.10) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(closest-side, #000, transparent 46%); mask: radial-gradient(closest-side, #000, transparent 46%); animation: open-turn 46s linear infinite; }
+.open-top { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 7%); animation: open-drop .8s cubic-bezier(.2,1.5,.4,1) both; }
+.open-name { font-size: min(21vw, 11.5vh); line-height: .95; color: #ffd12e; text-shadow: 0 .06em 0 #963c00, 0 .14em .3em rgba(0,0,0,.45); white-space: nowrap; }
+.open-tag { display: inline-block; margin-top: 12px; padding: 5px 16px; border-radius: 9px; background: #fff; color: #3a228c; font-size: 17px; letter-spacing: 1.2px; }
+.open-car { position: absolute; left: 50%; bottom: 19%; width: min(104vw, 74vh); transform: translateX(-50%); animation: open-ride 1.1s .1s cubic-bezier(.2,.9,.3,1) both; }
+.open-car img { display: block; width: 100%; }
+.open-car i { position: absolute; width: 17%; aspect-ratio: 1; margin: -8.5% 0 0 -8.5%; border-radius: 50%; background: radial-gradient(closest-side, #fffdf0, rgba(255,240,180,.65) 26%, rgba(255,226,120,0)); animation: open-lamp 2.4s 1.1s ease-in-out infinite both; }
+.open-car i.far { width: 11%; margin: -5.5% 0 0 -5.5%; }
+.open-low { position: absolute; left: 8%; right: 8%; bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5%); }
+#open-tip { font-size: 22px; margin-bottom: 20px; }
+.open-road { position: relative; height: 16px; border-radius: 9px; background: #0b0920; border: 2px solid #5b48b8; }
+.open-road:after { content: ""; position: absolute; left: 8px; right: 8px; top: 7px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.4) 0 12px, transparent 12px 24px); }
+#unity-progress-bar-full { position: relative; z-index: 1; width: 0; height: 16px; margin: 0; border-radius: 8px; background: linear-gradient(#ffdd54, #ffb000); }
+#open-cab { position: absolute; z-index: 2; left: 0; top: 50%; width: 46px; height: 46px; margin: -29px 0 0 -23px; border-radius: 13px; border: 3px solid #fff; background: url(rota-192.png) center/cover; box-shadow: 0 4px 14px rgba(0,0,0,.5); animation: open-bump .5s ease-in-out infinite alternate; }
+#open-count { margin-top: 17px; font-size: 19px; color: #ffd12e; }
+@keyframes open-turn { to { transform: rotate(360deg); } }
+@keyframes open-drop { from { transform: translateY(-60px) scale(.7); opacity: 0; } }
+@keyframes open-ride { from { transform: translate(-90%, 0); opacity: 0; } }
+@keyframes open-lamp { 0%, 100% { opacity: .55; } 8% { opacity: 1; } 14% { opacity: .5; } 20% { opacity: 1; } 40% { opacity: .75; } }
+@keyframes open-bump { to { transform: translateY(-2px) rotate(-2deg); } }
+.write-bar { position: fixed; z-index: 8; left: 0; right: 0; display: flex; gap: 8px; align-items: center; box-sizing: border-box; padding: 8px 10px; background: rgba(43,40,102,.96); border-top: 1px solid #5b48b8; }
+.write-bar input, .write-bar textarea { flex: 1; min-width: 0; box-sizing: border-box; height: 46px; padding: 0 14px; border: 2px solid #ffc926; border-radius: 13px; outline: none; background: #1d1b4c; color: #fff; font: 17px -apple-system, Roboto, sans-serif; resize: none; -webkit-user-select: text; user-select: text; }
+.write-bar textarea { padding: 10px 14px; }
+.write-bar button { height: 46px; padding: 0 18px; border: 0; border-radius: 13px; background: #ffc926; color: #18140c; font: 700 16px -apple-system, Roboto, sans-serif; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #2c1c64; }
 #unity-container { left: 0; top: 0; }
 #unity-canvas { background: #1a1546; touch-action: none; }
