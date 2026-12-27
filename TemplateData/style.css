@@ -17,6 +17,7 @@ html, body { background: #070b1a; overscroll-behavior: none; -webkit-touch-callo
 #unity-loading-container.gone { opacity: 0; pointer-events: none; }
 .open-shot { position: absolute; left: 50%; bottom: 0; width: max(100%, 56.25vh); height: 100%; transform: translateX(-50%); background: url(acilis.webp) center bottom/cover no-repeat; transform-origin: 50% 62%; animation: open-near 14s ease-out both; }
 .open-shade { position: absolute; inset: 0; background: linear-gradient(rgba(11,15,34,.72), rgba(11,15,34,.10) 26%, rgba(11,15,34,0) 58%, rgba(11,15,34,.88) 84%, #0b0f22); }
+@media (min-aspect-ratio: 1/1) { .open-shot { left: 0; width: 100%; transform: none; background: url(acilis-genis.webp) center/cover no-repeat; transform-origin: 65% 60%; animation: none; } }
 .open-top { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 5%); animation: open-drop .7s cubic-bezier(.2,.9,.3,1) both; }
 .open-name { font-size: min(17vw, 9.5vh); line-height: .95; color: #fff; text-shadow: 0 .03em .18em rgba(6,9,24,.75); white-space: nowrap; }
 .open-tag { margin-top: 8px; color: #ffc720; font-size: 17px; letter-spacing: 2px; text-shadow: 0 1px 6px rgba(6,9,24,.9); }
