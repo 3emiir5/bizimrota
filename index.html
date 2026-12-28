@@ -100,7 +100,7 @@
         if (loadingContainer.style.display === "none") return;
         requestAnimationFrame(openDraw);
         var now = Date.now(), dt = Math.min(0.05, (now - openLast) / 1000), t = (now - openAt) / 1000; openLast = now;
-        openNow += (Math.min(1, Math.max(openGoal, Math.min(0.12, t / 40))) - openNow) * Math.min(1, dt * 2.4);
+        openNow += (Math.min(1, Math.max(openGoal, Math.min(0.12, t / 40))) - openNow) * Math.min(1, dt * (openGoal >= 1 ? 4.5 : 2.4));
         var part = Math.min(1, openNow * 1.004), w = openWay.clientWidth, h = openWay.clientHeight, d = Math.min(2, window.devicePixelRatio || 1), c = openPen;
         if (openWay.width !== Math.round(w * d)) { openWay.width = Math.round(w * d); openWay.height = Math.round(h * d); }
         c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
@@ -145,14 +145,14 @@
       // Sol kenardan kaydırma oyunun içinde bir geri gider; tarayıcı aynı hareketle sayfadan çıkmaz.
       canvas.addEventListener("touchstart", function (e) { if (e.touches[0].clientX < 28 && e.cancelable) e.preventDefault(); }, { passive: false });
       loadingContainer.style.display = "block";
-      window.rotaSurum = 29974363;
+      window.rotaSurum = 29974428;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29974363";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29974428";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29974363",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29974363",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29974363",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29974428",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29974428",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29974428",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -241,8 +241,7 @@
           }
         }).then((unityInstance) => {
           window.oyun = unityInstance;
-          setTimeout(function () { loadingContainer.classList.add("gone"); }, 250);
-          setTimeout(function () { loadingContainer.style.display = "none"; }, 950);
+          var wait = setInterval(function () { if (openNow < 0.985) return; clearInterval(wait); loadingContainer.classList.add("gone"); setTimeout(function () { loadingContainer.style.display = "none"; }, 650); }, 60);
         }).catch((message) => {
           showTrouble(message, true);
         });
