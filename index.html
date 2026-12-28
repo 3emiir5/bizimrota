@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>BİZİM ROTA</title>
-    <link rel="icon" href="TemplateData/rota-192.png?s=3">
-    <link rel="apple-touch-icon" href="TemplateData/rota-180.png?s=3">
+    <link rel="icon" href="TemplateData/rota-192.png?s=4">
+    <link rel="apple-touch-icon" href="TemplateData/rota-180.png?s=4">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,8 +21,8 @@
         <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
         <div id="unity-loading-container">
           <div class="open-shot"></div><div class="open-shade"></div>
-          <div class="open-top"><div class="open-name">BİZİM ROTA</div><div class="open-tag">81 İL · TAKSİ · SERVİS</div></div>
-          <div class="open-low"><div id="open-tip">Kontak açılıyor</div><div class="open-road"><div id="unity-progress-bar-full"></div><div id="open-cab"></div></div><div id="open-count">%0</div></div>
+          <div class="open-top"><img class="open-logo" src="TemplateData/rota-ad.webp?s=1" alt="BİZİM ROTA"></div>
+          <div class="open-low"><canvas id="open-way"></canvas><div id="open-count">%0</div><div id="open-tip">Kontak açılıyor</div></div>
         </div>
       </div>
       <div id="unity-warning"> </div>
@@ -91,28 +91,68 @@
       function isFatal(text) { return /RuntimeError|memory|abort\(|Aborted|unreachable|table index|null function|indirect call|WebGL|array length|array buffer/i.test(text); }
       canvas.addEventListener("webglcontextlost", function () { showTrouble("WebGL ekranı kapandı (telefon belleği boşalttı)", true); });
 
-      // Açılış: yol doldukça taksi ilerler. İndirme takılsa da taksi azıcık kıpırdar.
-      var openTips = ["Kontak açılıyor", "Telsiz frekansı aranıyor", "Çaylar demleniyor", "81 ilin yolları açılıyor", "Taksimetre sıfırlanıyor", "Servis koltukları siliniyor", "Duraklar yerini alıyor"];
-      var openGoal = 0, openNow = 0, openAt = Date.now();
+      // Açılış: taksi soldan yola çıkar, yükleme ilerledikçe sağa kayar; servise, tıra ve denize varınca gemiye dönüşür.
+      var openTips = ["Kontak açılıyor", "Telsiz frekansı aranıyor", "Servis koltukları siliniyor", "81 ilin yolları açılıyor", "Tıra yük bağlanıyor", "Limanda halatlar çözülüyor", "Duraklar yerini alıyor"];
+      var openGoal = 0, openNow = 0, openAt = Date.now(), openLast = Date.now(), openKind = 0, openTurn = 1, openBits = [], openWay = document.getElementById("open-way"), openPen = openWay.getContext("2d");
+      var openRides = ["taksi", "servis", "tir", "gemi"].map(function (n) { var i = new Image(); i.src = "TemplateData/yukle-" + n + ".webp?s=1"; return i; }), openWide = [0.40, 0.44, 0.56, 0.62], openSteps = [0, 0.27, 0.52, 0.76];
       function openShow(part) { openGoal = Math.max(openGoal, part); }
-      var openTick = setInterval(function () {
-        openNow += (Math.min(1, Math.max(openGoal, Math.min(0.12, (Date.now() - openAt) / 40000))) - openNow) * 0.09;
-        var percent = Math.min(100, openNow * 100.4);
-        progressBarFull.style.width = percent + "%";
-        document.getElementById("open-cab").style.left = percent + "%";
-        document.getElementById("open-count").textContent = "%" + Math.floor(percent);
-        document.getElementById("open-tip").textContent = openTips[Math.floor((Date.now() - openAt) / 2600) % openTips.length];
-        if (loadingContainer.style.display === "none") clearInterval(openTick);
-      }, 40);
+      function openDraw() {
+        if (loadingContainer.style.display === "none") return;
+        requestAnimationFrame(openDraw);
+        var now = Date.now(), dt = Math.min(0.05, (now - openLast) / 1000), t = (now - openAt) / 1000; openLast = now;
+        openNow += (Math.min(1, Math.max(openGoal, Math.min(0.12, t / 40))) - openNow) * Math.min(1, dt * 2.4);
+        var part = Math.min(1, openNow * 1.004), w = openWay.clientWidth, h = openWay.clientHeight, d = Math.min(2, window.devicePixelRatio || 1), c = openPen;
+        if (openWay.width !== Math.round(w * d)) { openWay.width = Math.round(w * d); openWay.height = Math.round(h * d); }
+        c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+        var size = Math.min(w * 0.92, 430), ground = h - 26, shore = w * 0.76, k, x;
+        // Yol ve deniz
+        var road = c.createLinearGradient(0, ground, 0, h); road.addColorStop(0, "#3a4150"); road.addColorStop(1, "#1d222d"); c.fillStyle = road;
+        c.beginPath(); c.moveTo(10, ground); c.lineTo(shore, ground); c.lineTo(shore, h); c.lineTo(10, h); c.quadraticCurveTo(0, h, 0, h - 10); c.lineTo(0, ground + 10); c.quadraticCurveTo(0, ground, 10, ground); c.fill();
+        c.fillStyle = "#c98f1e"; c.fillRect(8, ground, shore - 8, 2);
+        c.fillStyle = "rgba(255,255,255,.55)"; for (x = 12; x < shore - 16; x += 28) c.fillRect(x, ground + 13, 15, 2.5);
+        c.fillStyle = "#ffc720"; for (x = 12; x < Math.min(shore - 16, part * w); x += 28) c.fillRect(x, ground + 13, 15, 2.5);
+        c.fillStyle = "#8d8577"; c.fillRect(shore - 5, ground - 3, 7, 29);
+        for (k = 0; k < 2; k++) {
+          c.fillStyle = k ? "#1f6d9e" : "#14507c"; c.beginPath(); c.moveTo(shore + 2, h);
+          for (x = shore + 2; x <= w; x += 4) c.lineTo(x, ground + 6 + k * 6 + Math.sin(x * 0.09 + t * (k ? 2.6 : -1.9)) * 2.4);
+          c.lineTo(w, h); c.fill();
+        }
+        // Hangi araç
+        var want = 0; for (k = 1; k < 4; k++) if (part >= openSteps[k]) want = k;
+        if (want !== openKind && openTurn >= 1) openTurn = 0;
+        var before = openTurn; openTurn = Math.min(1, openTurn + dt / 0.62);
+        var me = size * openWide[openKind], at = me * 0.5 + (w - me) * part;
+        if (before < 0.5 && openTurn >= 0.5) {
+          openKind = want; me = size * openWide[openKind];
+          for (k = 0; k < 26; k++) { var a = Math.random() * 6.28, v = 60 + Math.random() * 150; openBits.push({ x: at, y: ground - me * 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 50, life: 0.9, hue: openKind === 3 ? "#bfe6ff" : k % 3 ? "#ffd12e" : "#ffffff", r: 1.5 + Math.random() * 2.6 }); }
+        }
+        // Egzoz ve köpük izi
+        if (Math.random() < dt * 22) openBits.push({ x: at - me * 0.46, y: ground - (openKind === 3 ? -4 : 5), vx: -30 - Math.random() * 30, vy: -8 - Math.random() * 14, life: 0.7, hue: openKind === 3 ? "#e8f6ff" : "#aab2c4", r: 2 + Math.random() * 3, soft: 1 });
+        var flip = openTurn < 1 ? Math.cos(openTurn * Math.PI) : 1, pic = openRides[openKind], sea = openKind === 3, hop = openTurn < 1 ? Math.sin(openTurn * Math.PI) * 24 : 0, bob = sea ? Math.sin(t * 2.1) * 2 : Math.sin(t * 26) * 0.7;
+        if (pic.complete && pic.naturalWidth) {
+          var tall = me * pic.naturalHeight / pic.naturalWidth;
+          c.save(); c.translate(at, ground + (sea ? 13 : 9) - hop + bob); if (sea) c.rotate(Math.sin(t * 1.4) * 0.018); c.scale(Math.max(0.04, Math.abs(flip)), 1 + hop * 0.004);
+          c.drawImage(pic, -me / 2, -tall, me, tall); c.restore();
+          if (openTurn < 1) { var g = c.createRadialGradient(at, ground - tall * 0.4, 0, at, ground - tall * 0.4, me * 0.7), s = Math.sin(openTurn * Math.PI); g.addColorStop(0, "rgba(255,226,140," + 0.75 * s + ")"); g.addColorStop(1, "rgba(255,200,60,0)"); c.fillStyle = g; c.fillRect(at - me, ground - tall * 1.6, me * 2, tall * 2.2); }
+        }
+        if (sea) { c.fillStyle = "rgba(31,109,158,.92)"; c.beginPath(); c.moveTo(Math.max(shore + 2, at - me * 0.52), h); for (x = Math.max(shore + 2, at - me * 0.52); x <= Math.min(w, at + me * 0.52); x += 4) c.lineTo(x, ground + 11 + Math.sin(x * 0.09 + t * 2.6) * 2.4); c.lineTo(Math.min(w, at + me * 0.52), h); c.fill(); }
+        openBits = openBits.filter(function (b) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.soft) b.vy += 240 * dt; else b.r += dt * 7; if (b.life <= 0) return false; c.globalAlpha = Math.min(1, b.life * (b.soft ? 0.6 : 1.6)); c.fillStyle = b.hue; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 6.3); c.fill(); return true; });
+        c.globalAlpha = 1;
+        document.getElementById("open-count").textContent = "%" + Math.floor(part * 100);
+        document.getElementById("open-tip").textContent = openTips[Math.floor(t / 2.6) % openTips.length];
+      }
+      requestAnimationFrame(openDraw);
+      // Sol kenardan kaydırma oyunun içinde bir geri gider; tarayıcı aynı hareketle sayfadan çıkmaz.
+      canvas.addEventListener("touchstart", function (e) { if (e.touches[0].clientX < 28 && e.cancelable) e.preventDefault(); }, { passive: false });
       loadingContainer.style.display = "block";
-      window.rotaSurum = 29973751;
+      window.rotaSurum = 29974363;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29973751";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29974363";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29973751",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29973751",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29973751",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29974363",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29974363",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29974363",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
