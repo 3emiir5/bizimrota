@@ -91,10 +91,10 @@
       function isFatal(text) { return /RuntimeError|memory|abort\(|Aborted|unreachable|table index|null function|indirect call|WebGL|array length|array buffer/i.test(text); }
       canvas.addEventListener("webglcontextlost", function () { showTrouble("WebGL ekranı kapandı (telefon belleği boşalttı)", true); });
 
-      // Açılış: taksi soldan yola çıkar, yükleme ilerledikçe sağa kayar; servise, tıra ve denize varınca gemiye dönüşür.
+      // Açılış: taksi soldan yola çıkar, ilerledikçe servise ve tıra dönüşür; tır rıhtıma varınca gemi yola çıkar.
       var openTips = ["Kontak açılıyor", "Telsiz frekansı aranıyor", "Servis koltukları siliniyor", "81 ilin yolları açılıyor", "Tıra yük bağlanıyor", "Limanda halatlar çözülüyor", "Duraklar yerini alıyor"];
-      var openGoal = 0, openNow = 0, openAt = Date.now(), openLast = Date.now(), openKind = 0, openTurn = 1, openBits = [], openWay = document.getElementById("open-way"), openPen = openWay.getContext("2d");
-      var openRides = ["taksi", "servis", "tir", "gemi"].map(function (n) { var i = new Image(); i.src = "TemplateData/yukle-" + n + ".webp?s=1"; return i; }), openWide = [0.40, 0.44, 0.56, 0.62], openSteps = [0, 0.27, 0.52, 0.76];
+      var openGoal = 0, openNow = 0, openAt = Date.now(), openLast = Date.now(), openKind = 0, openFrom = 0, openTurn = 1, openBits = [], openWay = document.getElementById("open-way"), openPen = openWay.getContext("2d");
+      var openRides = ["taksi", "servis", "tir", "gemi"].map(function (n) { var i = new Image(); i.src = "TemplateData/yukle-" + n + ".webp?s=1"; return i; }), openCut = [[45, 75, 563, 224], [43, 74, 574, 240], [45, 109, 570, 159], [39, 2, 575, 150]], openWide = [0.17, 0.24, 0.42, 0.34], openSteps = [0, 0.24, 0.47, 0.74];
       function openShow(part) { openGoal = Math.max(openGoal, part); }
       function openDraw() {
         if (loadingContainer.style.display === "none") return;
@@ -104,39 +104,45 @@
         var part = Math.min(1, openNow * 1.004), w = openWay.clientWidth, h = openWay.clientHeight, d = Math.min(2, window.devicePixelRatio || 1), c = openPen;
         if (openWay.width !== Math.round(w * d)) { openWay.width = Math.round(w * d); openWay.height = Math.round(h * d); }
         c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
-        var size = Math.min(w * 0.92, 430), ground = h - 26, shore = w * 0.76, k, x;
+        var size = Math.min(w * 0.92, 430), ground = h - 26, shore = w * 0.6, k, x;
         // Yol ve deniz
         var road = c.createLinearGradient(0, ground, 0, h); road.addColorStop(0, "#3a4150"); road.addColorStop(1, "#1d222d"); c.fillStyle = road;
         c.beginPath(); c.moveTo(10, ground); c.lineTo(shore, ground); c.lineTo(shore, h); c.lineTo(10, h); c.quadraticCurveTo(0, h, 0, h - 10); c.lineTo(0, ground + 10); c.quadraticCurveTo(0, ground, 10, ground); c.fill();
         c.fillStyle = "#c98f1e"; c.fillRect(8, ground, shore - 8, 2);
         c.fillStyle = "rgba(255,255,255,.55)"; for (x = 12; x < shore - 16; x += 28) c.fillRect(x, ground + 13, 15, 2.5);
-        c.fillStyle = "#ffc720"; for (x = 12; x < Math.min(shore - 16, part * w); x += 28) c.fillRect(x, ground + 13, 15, 2.5);
+        c.fillStyle = "#ffc720"; for (x = 12; x < Math.min(shore - 16, part * shore / 0.78); x += 28) c.fillRect(x, ground + 13, 15, 2.5);
         c.fillStyle = "#8d8577"; c.fillRect(shore - 5, ground - 3, 7, 29);
         for (k = 0; k < 2; k++) {
           c.fillStyle = k ? "#1f6d9e" : "#14507c"; c.beginPath(); c.moveTo(shore + 2, h);
           for (x = shore + 2; x <= w; x += 4) c.lineTo(x, ground + 6 + k * 6 + Math.sin(x * 0.09 + t * (k ? 2.6 : -1.9)) * 2.4);
           c.lineTo(w, h); c.fill();
         }
-        // Hangi araç
+        // Araçlar gerçekteki boylarıyla yolda durur; biri ötekine olduğu yerde, tekeri yoldan kalkmadan yumuşakça dönüşür.
         var want = 0; for (k = 1; k < 4; k++) if (part >= openSteps[k]) want = k;
-        if (want !== openKind && openTurn >= 1) openTurn = 0;
-        var before = openTurn; openTurn = Math.min(1, openTurn + dt / 0.62);
-        var me = size * openWide[openKind], at = me * 0.5 + (w - me) * part;
-        if (before < 0.5 && openTurn >= 0.5) {
-          openKind = want; me = size * openWide[openKind];
-          for (k = 0; k < 26; k++) { var a = Math.random() * 6.28, v = 60 + Math.random() * 150; openBits.push({ x: at, y: ground - me * 0.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.7 - 50, life: 0.9, hue: openKind === 3 ? "#bfe6ff" : k % 3 ? "#ffd12e" : "#ffffff", r: 1.5 + Math.random() * 2.6 }); }
-        }
-        // Egzoz ve köpük izi
-        if (Math.random() < dt * 22) openBits.push({ x: at - me * 0.46, y: ground - (openKind === 3 ? -4 : 5), vx: -30 - Math.random() * 30, vy: -8 - Math.random() * 14, life: 0.7, hue: openKind === 3 ? "#e8f6ff" : "#aab2c4", r: 2 + Math.random() * 3, soft: 1 });
-        var flip = openTurn < 1 ? Math.cos(openTurn * Math.PI) : 1, pic = openRides[openKind], sea = openKind === 3, hop = openTurn < 1 ? Math.sin(openTurn * Math.PI) * 24 : 0, bob = sea ? Math.sin(t * 2.1) * 2 : Math.sin(t * 26) * 0.7;
-        if (pic.complete && pic.naturalWidth) {
-          var tall = me * pic.naturalHeight / pic.naturalWidth;
-          c.save(); c.translate(at, ground + (sea ? 13 : 9) - hop + bob); if (sea) c.rotate(Math.sin(t * 1.4) * 0.018); c.scale(Math.max(0.04, Math.abs(flip)), 1 + hop * 0.004);
-          c.drawImage(pic, -me / 2, -tall, me, tall); c.restore();
-          if (openTurn < 1) { var g = c.createRadialGradient(at, ground - tall * 0.4, 0, at, ground - tall * 0.4, me * 0.7), s = Math.sin(openTurn * Math.PI); g.addColorStop(0, "rgba(255,226,140," + 0.75 * s + ")"); g.addColorStop(1, "rgba(255,200,60,0)"); c.fillStyle = g; c.fillRect(at - me, ground - tall * 1.6, me * 2, tall * 2.2); }
-        }
-        if (sea) { c.fillStyle = "rgba(31,109,158,.92)"; c.beginPath(); c.moveTo(Math.max(shore + 2, at - me * 0.52), h); for (x = Math.max(shore + 2, at - me * 0.52); x <= Math.min(w, at + me * 0.52); x += 4) c.lineTo(x, ground + 11 + Math.sin(x * 0.09 + t * 2.6) * 2.4); c.lineTo(Math.min(w, at + me * 0.52), h); c.fill(); }
-        openBits = openBits.filter(function (b) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.soft) b.vy += 240 * dt; else b.r += dt * 7; if (b.life <= 0) return false; c.globalAlpha = Math.min(1, b.life * (b.soft ? 0.6 : 1.6)); c.fillStyle = b.hue; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 6.3); c.fill(); return true; });
+        if (openTurn >= 1 && want !== openKind) { openFrom = openKind; openKind = want; openTurn = 0; }
+        openTurn = Math.min(1, openTurn + dt / 0.95);
+        var soft = openTurn * openTurn * (3 - 2 * openTurn), wide = size * (openWide[openFrom] + (openWide[openKind] - openWide[openFrom]) * soft);
+        var spot = function (n) {
+          var me = size * openWide[n], go;
+          if (n === 3) { go = Math.max(0, (part - openSteps[3]) / (1 - openSteps[3])); return shore + 6 + me * 0.5 + (w - shore - me - 8) * go; }
+          return me * 0.5 + 6 + (shore - me - 14) * Math.min(1, part / 0.78);
+        };
+        var ride = function (n, seen) {
+          var pic = openRides[n], sea = n === 3; if (seen <= 0.01 || !pic.complete || !pic.naturalWidth) return;
+          // Karadan karaya geçerken boy da birlikte uzar; gemi ise rıhtımda kendi boyuyla belirir.
+          var me = sea || openKind === 3 ? size * openWide[n] : wide, cut = openCut[n], tall = me * cut[3] / cut[2], at = spot(n), low = ground + (sea ? 13 : 12);
+          c.save(); c.globalAlpha = seen;
+          if (!sea) { var g = c.createRadialGradient(0, 0, 0, 0, 0, me * 0.52); g.addColorStop(0, "rgba(5,8,16,.6)"); g.addColorStop(0.7, "rgba(5,8,16,.42)"); g.addColorStop(1, "rgba(5,8,16,0)"); c.save(); c.translate(at, low - 0.5); c.scale(1, 0.06); c.fillStyle = g; c.beginPath(); c.arc(0, 0, me * 0.52, 0, 6.3); c.fill(); c.restore(); }
+          c.translate(at, low + (sea ? Math.sin(t * 1.7) * 1.2 : 0)); if (sea) c.rotate(Math.sin(t * 1.2) * 0.01);
+          c.drawImage(pic, cut[0], cut[1], cut[2], cut[3], -me / 2, -tall, me, tall); c.restore();
+          if (sea) { c.globalAlpha = seen; c.fillStyle = "rgba(31,109,158,.92)"; c.beginPath(); c.moveTo(Math.max(shore + 2, at - me * 0.52), h); for (x = Math.max(shore + 2, at - me * 0.52); x <= Math.min(w, at + me * 0.52); x += 4) c.lineTo(x, ground + 11 + Math.sin(x * 0.09 + t * 2.6) * 2.4); c.lineTo(Math.min(w, at + me * 0.52), h); c.fill(); c.globalAlpha = 1; }
+        };
+        // Önce yenisi belirir, sonra eskisi silinir; arada yol boş kalmaz.
+        if (openTurn < 1) ride(openFrom, 1 - Math.max(0, soft * 2 - 1));
+        ride(openKind, openTurn < 1 ? Math.min(1, soft * 2) : 1);
+        var me = size * openWide[openKind], at = spot(openKind);
+        if (openTurn >= 1 && part < 0.99 && Math.random() < dt * 9) openBits.push({ x: at - me * 0.48, y: ground + (openKind === 3 ? 13 : 8), vx: -14 - Math.random() * 12, vy: -3 - Math.random() * 5, life: 0.5, hue: openKind === 3 ? "#e8f6ff" : "#aab2c4", r: 1 + Math.random() * 1.2, soft: 1 });
+        openBits = openBits.filter(function (b) { b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.soft) b.vy += 240 * dt; else b.r += dt * 4; if (b.life <= 0) return false; c.globalAlpha = Math.min(1, b.life * (b.soft ? 0.6 : 1.6)); c.fillStyle = b.hue; c.beginPath(); c.arc(b.x, b.y, b.r, 0, 6.3); c.fill(); return true; });
         c.globalAlpha = 1;
         document.getElementById("open-count").textContent = "%" + Math.floor(part * 100);
         document.getElementById("open-tip").textContent = openTips[Math.floor(t / 2.6) % openTips.length];
@@ -145,14 +151,14 @@
       // Sol kenardan kaydırma oyunun içinde bir geri gider; tarayıcı aynı hareketle sayfadan çıkmaz.
       canvas.addEventListener("touchstart", function (e) { if (e.touches[0].clientX < 28 && e.cancelable) e.preventDefault(); }, { passive: false });
       loadingContainer.style.display = "block";
-      window.rotaSurum = 29974954;
+      window.rotaSurum = 29975351;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29974954";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29975351";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29974954",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29974954",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29974954",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29975351",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29975351",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29975351",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
