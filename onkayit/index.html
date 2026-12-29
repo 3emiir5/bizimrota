@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BİZİM ROTA ön kayıt</title>
+<meta name="description" content="BİZİM ROTA çok yakında. Ön kayıt ol, çıktığı gün haberin olsun, ön kayıt hediyeni al.">
+<meta property="og:title" content="BİZİM ROTA: ön kayıt başladı">
+<meta property="og:description" content="Tek taksiyle başla, 81 ilde şirket kur. Ön kayıt ol, çıktığı gün haberin olsun.">
+<meta property="og:image" content="https://3emiir5.github.io/bizimrota/onkayit/img/paylas.jpg">
+<meta name="theme-color" content="#0b0a0d">
+<link rel="icon" href="img/simge.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0a0d;--kart:#17151b;--cizgi:#34303c;--ink:#f6f2ea;--soluk:#b9b2a8;--sari:#ffc21a;--kirmizi:#ff5a4d}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.kod{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:900;line-height:1.02;margin:0;text-wrap:balance}
+.ic{max-width:1120px;margin:auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.ust{position:relative;background:#050406}
+.ust .ic{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(20px,4vw,56px)}
+.foto{position:relative}
+.foto img.t{width:100%;display:block;border-radius:22px;aspect-ratio:1/1;object-fit:cover;object-position:50% 50%}
+h1{font-size:clamp(40px,5.6vw,68px)}
+.ust p{color:var(--soluk);max-width:34em;margin:16px 0 0}
+.dugme{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border:0;border-radius:14px;background:var(--sari);color:#1a1300;font:700 18px "Sofia Sans",sans-serif;text-decoration:none;cursor:pointer}
+.dugme:disabled{opacity:.55;cursor:wait}
+.ust .dugme{margin-top:24px}
+.kare{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:6px 14px}
+.kare figure{flex:0 0 min(62vw,236px);margin:0;scroll-snap-align:start}
+.kare img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--cizgi)}
+.kare figcaption{font-weight:600;margin-top:8px}
+section{padding-block:clamp(30px,5vw,64px)}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:18px}
+form,.tamam{background:var(--kart);border:1px solid var(--cizgi);border-radius:22px;padding:clamp(18px,3vw,34px);max-width:760px}
+.iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label,legend{font-weight:600;display:block;margin-bottom:6px}
+label small,legend small{color:var(--soluk);font-weight:400;font-size:15px}
+input[type=text],input[type=email],select,textarea{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid #57505f;background:#0f0d13;color:var(--ink);font:inherit}
+textarea{min-height:86px;resize:vertical}
+:is(input,select,textarea,.dugme,a,summary):focus-visible,.sec input:focus-visible+span{outline:3px solid var(--sari);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0}
+.alan{margin-top:18px}
+.sec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sec label{margin:0;cursor:pointer;position:relative}
+.sec input{position:absolute;opacity:0;inset:0}
+.sec span{display:flex;flex-direction:column;justify-content:center;min-height:70px;padding:10px 16px;border:2px solid #57505f;border-radius:14px;background:#0f0d13;font-size:18px}
+.sec span small{font-size:15px}
+.sec input:checked+span{border-color:var(--sari);background:#2a2208}
+.onay{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;margin-top:16px;font-weight:400;align-items:start;cursor:pointer}
+.onay input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--sari)}
+details{margin-top:18px;border-top:1px solid var(--cizgi);padding-top:14px;color:var(--soluk);font-size:16px}
+summary{color:var(--ink);font-weight:600;cursor:pointer;min-height:32px}
+.hata{color:var(--kirmizi);font-weight:600;margin:14px 0 0;min-height:1.5em}
+form .dugme{width:100%;margin-top:4px}
+.kod{font-size:clamp(38px,9vw,64px);color:var(--sari);letter-spacing:.02em;margin:10px 0 6px;user-select:all}
+.tamam p{margin:8px 0;color:var(--soluk)}.tamam p b{color:var(--ink)}
+.bal{position:absolute;left:-9999px}
+footer{border-top:1px solid var(--cizgi);color:var(--soluk);padding-block:26px 40px}
+a{color:var(--sari)}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:10px}
+footer nav a{min-height:36px;display:inline-flex;align-items:center}
+@media(max-width:760px){.ust .ic{grid-template-columns:minmax(0,1fr)}.foto{order:-1}.foto img.t{aspect-ratio:1/1}}
+@media(max-width:460px){.iki{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="ust"><div class="ic">
+  <div>
+    <h1>Bir taksiyle başla, 81 ilde şirket kur</h1>
+    <p>Durağını aç, şoförünü işe al, dolmuş hattını, tırını, gemini al. BİZİM ROTA çok yakında ve ücretsiz. Ön kayıt hediyen: 3 günlük VIP 3 ve özel Ön Kayıt rozeti.</p>
+    <a class="dugme" href="#kayit">Ön kayıt ol</a>
+  </div>
+  <div class="foto"><img class="t" src="img/taksi.jpg" alt="Boğaz Köprüsü önünde, yağmurlu gecede 34 BR 01 plakalı sarı taksi ve BİZİM ROTA yazısı"></div>
+</div></header>
+<main>
+<section id="kayit"><div class="ic">
+  <h2>Ön kayıt</h2>
+  <form id="form" novalidate>
+    <fieldset><legend>Hangi telefonda oynayacaksın?</legend>
+      <div class="sec">
+        <label><input type="radio" name="telefon" value="iPhone (App Store)" id="t1"><span>iPhone<small>App Store</small></span></label>
+        <label><input type="radio" name="telefon" value="Android (Google Play)" id="t2"><span>Android<small>Google Play</small></span></label>
+      </div></fieldset>
+    <div class="iki alan">
+      <div><label for="ad">Ad</label><input type="text" id="ad" autocomplete="given-name" maxlength="40"></div>
+      <div><label for="soyad">Soyad</label><input type="text" id="soyad" autocomplete="family-name" maxlength="40"></div>
+    </div>
+    <div class="alan"><label for="eposta">E-posta <small>(oyunda kullanacağın adres olsun)</small></label><input type="email" id="eposta" autocomplete="email" inputmode="email" maxlength="120"></div>
+    <div class="iki alan">
+      <div><label for="yas">Yaş</label><select id="yas"><option value="">Seç</option><option>13-17</option><option>18-24</option><option>25-34</option><option>35-44</option><option>45 ve üstü</option></select></div>
+      <div><label for="cins">Cinsiyet <small>(istersen)</small></label><select id="cins"><option value="">Söylemek istemiyorum</option><option>Erkek</option><option>Kadın</option></select></div>
+    </div>
+    <div class="alan"><label for="sehir">Şirketini hangi şehirde kurarsın? <small>(istersen)</small></label><input type="text" id="sehir" list="iller" maxlength="30" autocomplete="off"><datalist id="iller"></datalist></div>
+    <div class="alan"><label for="oneri">Oyunda ne görmek istersin? <small>(istersen)</small></label><textarea id="oneri" maxlength="400"></textarea></div>
+    <input class="bal" type="text" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="onay" for="kvkk"><input type="checkbox" id="kvkk"><span>Aşağıdaki aydınlatma metnini okudum. Bilgilerimin ön kayıt için saklanmasını kabul ediyorum.</span></label>
+    <label class="onay" for="haber"><input type="checkbox" id="haber"><span>Oyun çıkınca bana e-posta atın. <small>(istersen)</small></span></label>
+    <label class="onay" for="veli" id="velik" hidden><input type="checkbox" id="veli"><span>18 yaşından küçüğüm ve velimin haberi, izni var.</span></label>
+    <p class="hata" id="hata" role="alert"></p>
+    <button class="dugme" id="gonder">Ön kaydımı tamamla</button>
+    <details><summary>Aydınlatma metni</summary>
+      <p><b>Kim topluyor:</b> BİZİM ROTA oyununun geliştiricisi. İletişim: <a href="mailto:bizimrotaoyun@gmail.com">bizimrotaoyun@gmail.com</a></p>
+      <p><b>Ne topluyoruz:</b> Ad, soyad, e-posta, yaş grubu, telefon türü; yazarsan cinsiyet, şehir ve önerin.</p>
+      <p><b>Neden:</b> Ön kaydını tutmak, hediyeni vermek, izin verdiysen oyun çıkınca haber vermek ve oyunu iyileştirmek için.</p>
+      <p><b>Nerede:</b> Liste, Google Formlar'da tutulur; Google'ın sunucuları yurt dışında olabilir. Bilgilerini satmayız, reklam için kimseyle paylaşmayız.</p>
+      <p><b>Ne kadar:</b> Oyun çıktıktan sonra en geç 6 ay içinde sileriz.</p>
+      <p><b>Hakların:</b> Bilgilerini görmek, düzelttirmek ya da sildirmek için e-posta yazman yeter (KVKK madde 11).</p>
+    </details>
+  </form>
+  <div class="tamam" id="tamam" hidden tabindex="-1">
+    <h2 id="selam"></h2>
+    <p>Ön kayıt kodun:</p>
+    <div class="kod" id="kod"></div>
+    <button class="dugme" id="kopya" type="button">Kodu kopyala</button>
+    <p><b>Bu kodu sakla.</b> Oyun çıkınca hediye kodu kutusuna yazıp 3 günlük VIP 3 ve Ön Kayıt rozetini alacaksın. Ekran görüntüsü almanı öneririz.</p>
+    <p>Hediye kodları ve haberler için takip et: <a href="https://www.instagram.com/bizimrotaoyun/">Instagram</a>, <a href="https://www.tiktok.com/@bizimrotaoyun">TikTok</a>, <a href="https://www.youtube.com/@bizimrotaoyunu">YouTube</a></p>
+  </div>
+</div></section>
+<section style="padding-top:0"><div class="ic">
+  <h2>Oyundan</h2>
+  <div class="kare" tabindex="0" aria-label="Oyun ekranları">
+    <figure><img src="img/s10.jpg" loading="lazy" width="540" height="960" alt="Köprüde taksi sürme ekranı"><figcaption>Direksiyona geç</figcaption></figure>
+    <figure><img src="img/merkez.jpg" loading="lazy" width="540" height="960" alt="Taksi durağının merkezi"><figcaption>Durağını büyüt</figcaption></figure>
+    <figure><img src="img/pazar.jpg" loading="lazy" width="540" height="960" alt="Araç pazarı"><figcaption>Aracını seç</figcaption></figure>
+    <figure><img src="img/ihale.jpg" loading="lazy" width="540" height="960" alt="Belediye denetimi ve ortak ihale"><figcaption>İhaleye gir</figcaption></figure>
+  </div>
+</div></section>
+</main>
+<footer><div class="ic"><nav><a href="https://www.instagram.com/bizimrotaoyun/">Instagram</a><a href="https://www.tiktok.com/@bizimrotaoyun">TikTok</a><a href="https://www.youtube.com/@bizimrotaoyunu">YouTube</a></nav>Kapaktaki taksi görseli yapay zekâyla hazırlandı; oyun ekranları oyunun kendisinden.</div></footer>
+<script>
+{
+// Google Formlar adresi ve soru numaralari
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLScFZCvMTTkYRYEcHVYUcvmAxuxQqw4NP4Sh-byvM7MKF9alhw/formResponse', ALAN={ad:'entry.67342991',soyad:'entry.1575873914',eposta:'entry.156342651',yas:'entry.442618328',cins:'entry.104840206',tel:'entry.1500900098',sehir:'entry.1284241368',oneri:'entry.1280884824',kod:'entry.864648799',izin:'entry.1611250329'};
+const $=i=>document.getElementById(i);
+$('iller').innerHTML='Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkari,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kırıkkale,Kırklareli,Kırşehir,Kilis,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak'.split(',').map(i=>`<option value="${i}">`).join('');
+const oku=()=>{try{return JSON.parse(localStorage.getItem('br-onkayit')||'null')}catch(e){return null}};
+const yaz=v=>{try{localStorage.setItem('br-onkayit',JSON.stringify(v))}catch(e){}};
+const kodYap=()=>{const h='ABCDEFGHJKMNPQRSTUVWXYZ23456789',a=crypto.getRandomValues(new Uint8Array(8));return 'ROTA-'+[...a].map(x=>h[x%h.length]).join('').replace(/(.{4})/,'$1-')};
+const bitti=(ad,kod)=>{$('form').hidden=true;$('tamam').hidden=false;$('selam').textContent='Hoş geldin patron '+ad;$('kod').textContent=kod};
+const eski=oku();if(eski&&eski.kod)bitti(eski.ad||'',eski.kod);
+$('yas').onchange=()=>{$('velik').hidden=$('yas').value!=='13-17'};
+$('kopya').onclick=async()=>{try{await navigator.clipboard.writeText($('kod').textContent);$('kopya').textContent='Kopyalandı'}catch(e){$('kopya').textContent='Kodu elle seç'}};
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const tel=document.querySelector('[name=telefon]:checked'),v=i=>$(i).value.trim(),hata=(m,i)=>{$('hata').textContent=m;if(i)$(i).focus()};
+  if($('web').value)return;
+  if(!tel)return hata('Telefonunu seç.','t1');
+  if(v('ad').length<2)return hata('Adını yaz.','ad');
+  if(v('soyad').length<2)return hata('Soyadını yaz.','soyad');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('eposta')))return hata('E-postanı kontrol et.','eposta');
+  if(!v('yas'))return hata('Yaşını seç.','yas');
+  if(v('yas')==='13-17'&&!$('veli').checked)return hata('Velinin izni gerekiyor.','veli');
+  if(!$('kvkk').checked)return hata('Devam etmek için aydınlatma metnini onayla.','kvkk');
+  hata('');const b=$('gonder');b.disabled=true;b.textContent='Kaydediliyor';
+  const kod=kodYap(),d={ad:v('ad'),soyad:v('soyad'),eposta:v('eposta').toLowerCase(),yas:v('yas'),cins:v('cins'),tel:tel.value,sehir:v('sehir'),oneri:v('oneri'),kod,izin:'KVKK onay'+($('haber').checked?', e-posta izni var':', e-posta izni yok')+(v('yas')==='13-17'?', veli izni':'')};
+  const g=new URLSearchParams();for(const k in ALAN)g.append(ALAN[k],d[k]);
+  try{await fetch(FORM,{method:'POST',mode:'no-cors',body:g});yaz({ad:d.ad,kod});bitti(d.ad,kod);$('tamam').focus()}
+  catch(x){hata('Bağlantı olmadı, internetini kontrol edip tekrar dene.')}
+  b.disabled=false;b.textContent='Ön kaydımı tamamla';
+});
+}
+</script>
+</body></html>
