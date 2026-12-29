@@ -111,15 +111,19 @@
       requestAnimationFrame(openDraw);
       // Sol kenardan kaydırma oyunun içinde bir geri gider; tarayıcı aynı hareketle sayfadan çıkmaz.
       canvas.addEventListener("touchstart", function (e) { if (e.touches[0].clientX < 28 && e.cancelable) e.preventDefault(); }, { passive: false });
+      // Telefonun kendi geri hareketi de oyunu kapatmaz, oyunda bir geri gider. Gidecek yer yoksa ikinci geri sayfadan çıkar.
+      window.rotaGeri = 0;
+      canvas.addEventListener("touchend", function () { try { if (!history.state || !history.state.rota) history.pushState({ rota: 1 }, ""); } catch (e) { } });
+      window.addEventListener("popstate", function (e) { if (!e.state || !e.state.rota) window.rotaGeri = 1; });
       loadingContainer.style.display = "block";
-      window.rotaSurum = 29975901;
+      window.rotaSurum = 29976002;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29975901";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29976002";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29975901",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29975901",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29975901",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29976002",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29976002",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29976002",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
