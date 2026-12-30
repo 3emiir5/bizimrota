@@ -136,6 +136,25 @@
       // Eski sürümden kalan önbellek boşaltılır; oyuncunun kaydı ayrı yerdedir, ona dokunulmaz.
       try { if (window.caches) caches.keys().then(function (all) { all.forEach(function (one) { if (one.indexOf("UnityCache_Bizim Rota") !== 0) caches.delete(one); }); }).catch(function () { }); } catch (e) { }
       window.rotaSurum = 29977515;
+      // Kara kutu: telefon sayfayı habersiz kapatırsa hata yazısı hiç çıkmaz. Son durum saniyede bir yazılır; sonraki açılış bunu görür, hafif görüntüyle açar ve kısa bir kod gösterir.
+      try {
+        var trace = JSON.parse(localStorage.getItem("rota.iz") || "null"), taps = 0, bornAt = Date.now();
+        if (trace && trace.on && bornAt - trace.t < 600000) {
+          localStorage.setItem("rota.hafif", Math.min(2, (+localStorage.getItem("rota.hafif") || 0) + 1) + "");
+          var tell = document.createElement("div");
+          tell.id = "rota-kod";
+          tell.style.cssText = "position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);text-align:center;font:600 13px sans-serif;color:#ffe08a;z-index:50;pointer-events:none;padding:0 16px";
+          tell.textContent = "Geçen sefer telefon oyunu kapattı, hafif görüntüyle açılıyor. Kod: " + (trace.o ? "G" : "A") + trace.s + "-" + trace.d;
+          document.body.appendChild(tell);
+          setTimeout(function () { tell.remove(); }, 25000);
+        }
+        window.addEventListener("pointerdown", function () { taps++; mark(true); }, true);
+        function mark(on) { try { localStorage.setItem("rota.iz", JSON.stringify({ on: on, t: Date.now(), s: Math.round((Date.now() - bornAt) / 1000), d: taps, o: window.oyun ? 1 : 0 })); } catch (e) { } }
+        mark(true);
+        setInterval(function () { if (document.visibilityState === "visible") mark(true); }, 1000);
+        window.addEventListener("pagehide", function () { mark(false); });
+        document.addEventListener("visibilitychange", function () { mark(document.visibilityState === "visible"); });
+      } catch (e) { }
       var buildUrl = "Build", freshKey = (location.search.match(/[?&]y=(\d+)/) || ["", ""])[1];
       var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29977515" + (freshKey ? "&y=" + freshKey : "");
       var config = {
