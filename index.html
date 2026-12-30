@@ -85,6 +85,11 @@
         var button = document.createElement("button");
         button.textContent = fatal ? "Yeniden aç" : "Kapat";
         button.onclick = function () { if (fatal) location.reload(); else box.remove(); };
+        // Telefon oyunu durdurduysa sayfa kendiliğinden açılır; üç dakika içinde yeniden olursa karar oyuncunundur.
+        if (fatal) try {
+          var last = +(localStorage.getItem("rota.toparla") || 0);
+          if (Date.now() - last > 180000) { localStorage.setItem("rota.toparla", Date.now()); head.textContent = "Oyun kendini yeniliyor"; setTimeout(function () { location.reload(); }, 1800); }
+        } catch (e) { }
         box.append(head, detail, button);
         document.body.appendChild(box);
       }
@@ -116,14 +121,16 @@
       canvas.addEventListener("touchend", function () { try { if (!history.state || !history.state.rota) history.pushState({ rota: 1 }, ""); } catch (e) { } });
       window.addEventListener("popstate", function (e) { if (!e.state || !e.state.rota) window.rotaGeri = 1; });
       loadingContainer.style.display = "block";
-      window.rotaSurum = 29976002;
+      // Eski sürümden kalan önbellek boşaltılır; oyuncunun kaydı ayrı yerdedir, ona dokunulmaz.
+      try { if (window.caches) caches.keys().then(function (all) { all.forEach(function (one) { caches.delete(one); }); }).catch(function () { }); } catch (e) { }
+      window.rotaSurum = 29977325;
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29976002";
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29977325";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29976002",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29976002",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29976002",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29977325",
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29977325",
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29977325",
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -153,15 +160,56 @@
       edge.style.cssText = "position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none";
       document.body.appendChild(edge);
       var writing = false;
+      // Telefon yana çevrilince oyun dönmez: görüntü telefona göre olduğu gibi kalır, dokunuşlar da aynı yere gider.
+      var turned = 0, topSeen = false, realBox = canvas.getBoundingClientRect.bind(canvas);
+      function phoneAngle() { var a = screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : window.orientation || 0; return (a + 360) % 360; }
+      function smallPhone() { return matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600 && typeof Touch === "function" && typeof TouchEvent === "function"; }
+      canvas.getBoundingClientRect = function () {
+        if (!turned) return realBox();
+        var w = window.innerHeight, t = window.innerWidth;
+        return { x: 0, y: 0, left: 0, top: 0, right: w, bottom: t, width: w, height: t };
+      };
+      ["touchstart", "touchmove", "touchend", "touchcancel"].forEach(function (kind) {
+        canvas.addEventListener(kind, function (e) {
+          if (!turned || e.rotaTurned) return;
+          e.stopImmediatePropagation();
+          if (e.cancelable) e.preventDefault();
+          function map(list) {
+            return Array.prototype.map.call(list, function (t) {
+              var x = turned < 0 ? window.innerHeight - t.clientY : t.clientY, y = turned < 0 ? t.clientX : window.innerWidth - t.clientX;
+              return new Touch({ identifier: t.identifier, target: canvas, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y, radiusX: t.radiusX || 1, radiusY: t.radiusY || 1, force: t.force || 1 });
+            });
+          }
+          var copy = new TouchEvent(kind, { bubbles: true, cancelable: true, touches: map(e.touches), targetTouches: map(e.targetTouches), changedTouches: map(e.changedTouches) });
+          copy.rotaTurned = true;
+          canvas.dispatchEvent(copy);
+        }, { capture: true, passive: false });
+      });
+      ["mousedown", "mousemove", "mouseup"].forEach(function (kind) { canvas.addEventListener(kind, function (e) { if (turned) e.stopImmediatePropagation(); }, true); });
       function fitScreen() {
         if (writing) return;
+        var across = window.innerWidth > window.innerHeight && smallPhone(), was = turned;
+        turned = across ? (phoneAngle() === 270 ? 1 : -1) : 0;
+        if (turned) {
+          container.style.width = window.innerHeight + "px";
+          container.style.height = window.innerWidth + "px";
+          container.style.transformOrigin = "0 0";
+          container.style.transform = turned < 0 ? "translate(0px, " + window.innerHeight + "px) rotate(-90deg)" : "translate(" + window.innerWidth + "px, 0px) rotate(90deg)";
+          window.scrollTo(0, 0);
+          return;
+        }
+        container.style.width = container.style.transform = "";
         var alone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches;
-        var tall = window.innerHeight, long = Math.max(screen.width, screen.height), wide = Math.min(screen.width, screen.height);
-        if (alone && /iPhone|iPod/.test(navigator.userAgent) && edge.offsetHeight > 0) tall = Math.max(tall, window.innerWidth <= window.innerHeight ? long : wide);
+        var tall = window.innerHeight, long = Math.max(screen.width, screen.height), wide = Math.min(screen.width, screen.height), upright = window.innerWidth <= window.innerHeight;
+        // Telefon dikleşince ölçüler bir süre eski kalır; bir kez tam boy görüldüyse dik hâlde hep tam boy kullanılır.
+        if (upright && edge.offsetHeight > 0) topSeen = true;
+        if (alone && /iPhone|iPod/.test(navigator.userAgent) && (edge.offsetHeight > 0 || topSeen && upright)) tall = Math.max(tall, upright ? long : wide);
         container.style.height = alone ? tall + "px" : "";
         window.scrollTo(0, 0);
       }
-      ["resize", "orientationchange", "pageshow"].forEach(function (name) { window.addEventListener(name, function () { fitScreen(); setTimeout(fitScreen, 350); }); });
+      ["resize", "orientationchange", "pageshow"].forEach(function (name) { window.addEventListener(name, function () { fitScreen(); [120, 350, 800, 1500].forEach(function (wait) { setTimeout(fitScreen, wait); }); }); });
+      // Android'de tam ekran açıldıysa telefonun kendi kilidi de kullanılır.
+      canvas.addEventListener("touchend", function () { try { var lock = screen.orientation && screen.orientation.lock && screen.orientation.lock("portrait"); if (lock && lock.catch) lock.catch(function () { }); } catch (e) { } }, { once: true });
       fitScreen(); setTimeout(fitScreen, 400); setTimeout(fitScreen, 1500);
 
       // Yazı kutusu: klavye açılınca oyun yerinden oynamaz, kutu klavyenin hemen üstünde durur.
