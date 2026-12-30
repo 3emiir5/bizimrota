@@ -135,7 +135,7 @@
       loadingContainer.style.display = "block";
       // Eski sürümden kalan önbellek boşaltılır; oyuncunun kaydı ayrı yerdedir, ona dokunulmaz.
       try { if (window.caches) caches.keys().then(function (all) { all.forEach(function (one) { if (one.indexOf("UnityCache_Bizim Rota") !== 0) caches.delete(one); }); }).catch(function () { }); } catch (e) { }
-      window.rotaSurum = 29977515;
+      window.rotaSurum = 29977636;
       // Kara kutu: telefon sayfayı habersiz kapatırsa hata yazısı hiç çıkmaz. Son durum saniyede bir yazılır; sonraki açılış bunu görür, hafif görüntüyle açar ve kısa bir kod gösterir.
       try {
         var trace = JSON.parse(localStorage.getItem("rota.iz") || "null"), taps = 0, bornAt = Date.now();
@@ -156,12 +156,12 @@
         document.addEventListener("visibilitychange", function () { mark(document.visibilityState === "visible"); });
       } catch (e) { }
       var buildUrl = "Build", freshKey = (location.search.match(/[?&]y=(\d+)/) || ["", ""])[1];
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29977515" + (freshKey ? "&y=" + freshKey : "");
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29977636" + (freshKey ? "&y=" + freshKey : "");
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data?s=29977515" + (freshKey ? "&y=" + freshKey : ""),
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js?s=29977515" + (freshKey ? "&y=" + freshKey : ""),
-        codeUrl: buildUrl + "/BizimRota-Web.wasm?s=29977515" + (freshKey ? "&y=" + freshKey : ""),
+        dataUrl: buildUrl + "/BizimRota-Web.data?s=29977636" + (freshKey ? "&y=" + freshKey : ""),
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js?s=29977636" + (freshKey ? "&y=" + freshKey : ""),
+        codeUrl: buildUrl + "/BizimRota-Web.wasm?s=29977636" + (freshKey ? "&y=" + freshKey : ""),
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
