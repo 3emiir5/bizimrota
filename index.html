@@ -72,6 +72,8 @@
         if (notes.indexOf(text) >= 0) return;
         notes.push(text);
         console.log("[BIZIM ROTA] " + text);
+        // Oyunu durdurmayan aksaklık oyuncuya gösterilmez.
+        if (!fatal) return;
         var old = document.getElementById("trouble");
         if (old) { if (!fatal && old.dataset.fatal) return; old.remove(); }
         var box = document.createElement("div");
@@ -84,16 +86,24 @@
         detail.textContent = text;
         var button = document.createElement("button");
         button.textContent = fatal ? "Yeniden aç" : "Kapat";
-        button.onclick = function () { if (fatal) location.reload(); else box.remove(); };
-        // Telefon oyunu durdurduysa sayfa kendiliğinden açılır; üç dakika içinde yeniden olursa karar oyuncunundur.
+        button.onclick = function () { if (fatal) location.replace(location.pathname + "?y=" + Date.now()); else box.remove(); };
+        // Oyun durduysa sayfa kendini toparlar: eski dosyalar atılır, görüntü hafifletilir, baştan açılır. Üç dakikada iki kez olmazsa karar oyuncunundur.
         if (fatal) try {
-          var last = +(localStorage.getItem("rota.toparla") || 0);
-          if (Date.now() - last > 180000) { localStorage.setItem("rota.toparla", Date.now()); head.textContent = "Oyun kendini yeniliyor"; setTimeout(function () { location.reload(); }, 1800); }
+          var now = Date.now(), tries = JSON.parse(localStorage.getItem("rota.toparla2") || "[]").filter(function (t) { return now - t < 180000; });
+          if (document.visibilityState === "visible" && performance.now() < 180000) localStorage.setItem("rota.hafif", Math.min(2, (+localStorage.getItem("rota.hafif") || 0) + 1) + "");
+          if (tries.length < 2) {
+            tries.push(now);
+            localStorage.setItem("rota.toparla2", JSON.stringify(tries));
+            head.textContent = "Oyun kendini yeniliyor";
+            var again = function () { location.replace(location.pathname + "?y=" + now); }, clean = window.caches ? caches.keys().then(function (all) { return Promise.all(all.map(function (one) { return caches.delete(one); })); }) : Promise.resolve();
+            setTimeout(again, 4000);
+            clean.then(function () { setTimeout(again, 1200); }, again);
+          }
         } catch (e) { }
         box.append(head, detail, button);
         document.body.appendChild(box);
       }
-      function isFatal(text) { return /RuntimeError|memory|abort\(|Aborted|unreachable|table index|null function|indirect call|WebGL|array length|array buffer/i.test(text); }
+      function isFatal(text) { return /RuntimeError|LinkError|CompileError|memory|abort\(|Aborted|unreachable|table index|null function|indirect call|call stack|out of bounds|magic word|WebGL|array length|array buffer/i.test(text); }
       canvas.addEventListener("webglcontextlost", function () { showTrouble("WebGL ekranı kapandı (telefon belleği boşalttı)", true); });
 
       // Açılış: rıhtımda bekleyen taksi. Çizgi doldukça oyun yüklenir; dolunca kontak açılır, farlar yanar.
@@ -123,14 +133,14 @@
       loadingContainer.style.display = "block";
       // Eski sürümden kalan önbellek boşaltılır; oyuncunun kaydı ayrı yerdedir, ona dokunulmaz.
       try { if (window.caches) caches.keys().then(function (all) { all.forEach(function (one) { if (one.indexOf("UnityCache_Bizim Rota") !== 0) caches.delete(one); }); }).catch(function () { }); } catch (e) { }
-      window.rotaSurum = 29977325;
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29977325";
+      window.rotaSurum = 29977353;
+      var buildUrl = "Build", freshKey = (location.search.match(/[?&]y=(\d+)/) || ["", ""])[1];
+      var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29977353" + (freshKey ? "&y=" + freshKey : "");
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29977325",
-        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29977325",
-        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29977325",
+        dataUrl: buildUrl + "/BizimRota-Web.data.unityweb?s=29977353" + (freshKey ? "&y=" + freshKey : ""),
+        frameworkUrl: buildUrl + "/BizimRota-Web.framework.js.unityweb?s=29977353" + (freshKey ? "&y=" + freshKey : ""),
+        codeUrl: buildUrl + "/BizimRota-Web.wasm.unityweb?s=29977353" + (freshKey ? "&y=" + freshKey : ""),
         streamingAssetsUrl: "StreamingAssets",
 
         // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
@@ -143,7 +153,7 @@
         productVersion: "4.0.5",
         showBanner: unityShowBanner,
         autoSyncPersistentDataPath: true,
-        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, (function () { try { return [2, 1.4, 1][+localStorage.getItem("rota.hafif") || 0] || 2; } catch (e) { return 2; } })()),
         errorHandler: function (err, url, line) { showTrouble(err + (line ? " (" + line + ")" : ""), isFatal(String(err))); return true; },
       };
 
