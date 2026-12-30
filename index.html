@@ -138,6 +138,8 @@
       window.rotaSurum = 29977636;
       // Kara kutu: telefon sayfayı habersiz kapatırsa hata yazısı hiç çıkmaz. Son durum saniyede bir yazılır; sonraki açılış bunu görür, hafif görüntüyle açar ve kısa bir kod gösterir.
       try {
+        // Hafif görüntü sürüme bağlıdır: yeni sürüm gelince görüntü yeniden tam kalitede denenir.
+        if (localStorage.getItem("rota.hafifSurum") !== String(window.rotaSurum)) { localStorage.setItem("rota.hafifSurum", window.rotaSurum); localStorage.removeItem("rota.hafif"); localStorage.removeItem("rota.iz"); localStorage.removeItem("rota.toparla2"); }
         var trace = JSON.parse(localStorage.getItem("rota.iz") || "null"), taps = 0, bornAt = Date.now();
         if (trace && trace.on && bornAt - trace.t < 600000) {
           localStorage.setItem("rota.hafif", Math.min(2, (+localStorage.getItem("rota.hafif") || 0) + 1) + "");
