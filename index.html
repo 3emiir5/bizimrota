@@ -122,7 +122,7 @@
       window.addEventListener("popstate", function (e) { if (!e.state || !e.state.rota) window.rotaGeri = 1; });
       loadingContainer.style.display = "block";
       // Eski sürümden kalan önbellek boşaltılır; oyuncunun kaydı ayrı yerdedir, ona dokunulmaz.
-      try { if (window.caches) caches.keys().then(function (all) { all.forEach(function (one) { caches.delete(one); }); }).catch(function () { }); } catch (e) { }
+      try { if (window.caches) caches.keys().then(function (all) { all.forEach(function (one) { if (one.indexOf("UnityCache_Bizim Rota") !== 0) caches.delete(one); }); }).catch(function () { }); } catch (e) { }
       window.rotaSurum = 29977325;
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/BizimRota-Web.loader.js?s=29977325";
